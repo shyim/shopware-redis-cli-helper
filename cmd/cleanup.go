@@ -100,7 +100,9 @@ func runCleanup(cmd *cobra.Command, args []string) error {
 				t, err := processBatch(ctx, worker, batch, dryRun)
 				if err != nil {
 					fmt.Fprintf(os.Stderr, "batch error: %v\n", err)
+					mu.Lock()
 					errCount++
+					mu.Unlock()
 					continue
 				}
 				mu.Lock()
@@ -150,23 +152,22 @@ func runCleanup(cmd *cobra.Command, args []string) error {
 		o := out{DryRun: dryRun, Totals: grandTotals}
 		b, _ := json.MarshalIndent(o, "", "  ")
 		fmt.Println(string(b))
-		return nil
-	}
-
-	fmt.Println()
-	fmt.Printf("Tag keys processed:  %d\n", grandTotals.ProcessedKeys)
-	if dryRun {
-		fmt.Printf("Orphaned members:    %d (would remove)\n", grandTotals.RemovedMembers)
-		fmt.Printf("Empty tag sets:      %d (would delete)\n", grandTotals.DeletedKeys)
-		fmt.Println("\nDry run complete — re-run with --apply to perform the cleanup.")
 	} else {
-		fmt.Printf("Orphaned members removed: %d\n", grandTotals.RemovedMembers)
-		fmt.Printf("Empty tag sets deleted:   %d\n", grandTotals.DeletedKeys)
-		fmt.Println("\nCleanup complete.")
+		fmt.Println()
+		fmt.Printf("Tag keys processed:  %d\n", grandTotals.ProcessedKeys)
+		if dryRun {
+			fmt.Printf("Orphaned members:    %d (would remove)\n", grandTotals.RemovedMembers)
+			fmt.Printf("Empty tag sets:      %d (would delete)\n", grandTotals.DeletedKeys)
+			fmt.Println("\nDry run complete — re-run with --apply to perform the cleanup.")
+		} else {
+			fmt.Printf("Orphaned members removed: %d\n", grandTotals.RemovedMembers)
+			fmt.Printf("Empty tag sets deleted:   %d\n", grandTotals.DeletedKeys)
+			fmt.Println("\nCleanup complete.")
+		}
 	}
 
 	if errCount > 0 {
-		fmt.Fprintf(os.Stderr, "\nWarning: %d batch errors occurred.\n", errCount)
+		return fmt.Errorf("cleanup finished with %d failed batch(es); totals above exclude them", errCount)
 	}
 
 	return nil
