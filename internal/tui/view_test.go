@@ -46,6 +46,9 @@ func TestTrunc(t *testing.T) {
 	if trunc("hello world", 5) != "hell…" {
 		t.Errorf("trunc: got %q", trunc("hello world", 5))
 	}
+	if got := trunc("你好世界", 5); got != "你好…" {
+		t.Errorf("trunc wide characters: got %q", got)
+	}
 }
 
 // TestPadRight ensures padding adds correct number of spaces.

@@ -184,14 +184,13 @@ func trunc(s string, max int) string {
 	if lipgloss.Width(s) <= max {
 		return s
 	}
-	r := []rune(s)
 	if max <= 1 {
 		return "…"
 	}
 	// Truncate by display width
 	result := ""
 	width := 0
-	for _, ch := range r {
+	for _, ch := range s {
 		chW := lipgloss.Width(string(ch))
 		if width+chW >= max {
 			result += "…"
